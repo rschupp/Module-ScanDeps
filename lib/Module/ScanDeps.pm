@@ -1086,6 +1086,7 @@ sub scan_chunk {
         # generic "use ..."
         if (s/^(?:use|no) \s+//x) {
             my ($mod) = _parse_module_list($_);                # just the first word
+            return unless defined $mod;
             return _mod2pm($mod);
         }
 
