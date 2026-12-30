@@ -97,7 +97,18 @@ my @tests = (
     },
 );
 
-plan tests => 1+@tests;
+plan tests => 4+@tests;
+
+{
+    # A semicolon in a diagnostic can leave a chunk that looks like an import.
+    my @warnings;
+    local $SIG{__WARN__} = sub { push @warnings, @_ };
+    is_deeply([scan_line('q{deprecated; use "::"};')], [],
+        'ignore a use fragment without a module name');
+    is_deeply([scan_line('q{message; no ":"}; use Foo::Bar; no strict;')],
+        [qw(Foo/Bar.pm strict.pm)], 'keep real imports on the same line');
+    is_deeply(\@warnings, [], 'no warnings for empty module lists');
+}
 
 # RT#48151
 eval { scan_line('require __PACKAGE__ . "SomeExt.pm";') };
